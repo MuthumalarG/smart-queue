@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarePlus Clinic — Smart Queue</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loader">
+    <i class="fas fa-heartbeat"></i>
+    <div class="loader-text">CAREPLUS CLINIC</div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navigation -->
+  <nav id="navbar">
+    <div class="nav-brand"><i class="fas fa-heartbeat"></i><span>CarePlus</span></div>
+    <div class="nav-links" id="navLinks"></div>
+    <button id="darkToggle" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
+  </nav>
+
+  <!-- VIEW: Landing -->
+  <div class="view active" id="view-landing">
+    <section class="hero">
+      <div class="hero-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <i class="fas fa-plus floating-cross" style="top:15%;left:10%;"></i>
+        <i class="fas fa-plus floating-cross" style="top:60%;left:80%;animation-delay:-3s;font-size:18px;"></i>
+        <i class="fas fa-plus floating-cross" style="top:30%;left:65%;animation-delay:-7s;font-size:32px;"></i>
+        <i class="fas fa-plus floating-cross" style="top:80%;left:25%;animation-delay:-5s;"></i>
+      </div>
+      <div class="hero-inner">
+        <div class="hero-content">
+          <h1>Skip the Wait,<br><span>Not the Care</span></h1>
+          <p class="hero-desc">Smart digital queue management for modern clinics. Book your slot, track your turn in real-time, and walk in when it is your time.</p>
+          <div class="hero-buttons">
+            <button class="btn btn-primary" onclick="showView('book-appointment')"><i class="fas fa-calendar-check"></i> Book Appointment</button>
+            <button class="btn btn-outline" onclick="showView('queue-display')"><i class="fas fa-tv"></i> Live Queue</button>
+            <button class="btn btn-ghost" onclick="showView('patient-login')"><i class="fas fa-user"></i> Patient Login</button>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><h3>2,400+</h3><p>Patients served</p></div>
+            <div class="hero-stat"><h3>40 min</h3><p>Avg. wait reduced</p></div>
+            <div class="hero-stat"><h3>4.8</h3><p>Patient rating</p></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-queue-stack" id="heroQueue"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-sub">Three simple steps to a stress-free clinic visit</p>
+      <div class="features-grid" id="featuresGrid"></div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="section-inner">
+        <h2 class="section-title">Our Doctors</h2>
+        <p class="section-sub">Experienced specialists ready to care for you</p>
+        <div class="doctors-grid" id="doctorsGrid"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Live Queue Status</h2>
+      <p class="section-sub">Real-time updates from the clinic — check before you visit</p>
+      <div class="queue-preview" id="queuePreview"></div>
+      <div class="text-center mt-24">
+        <button class="btn btn-primary" onclick="showView('queue-display')"><i class="fas fa-expand"></i> Open Full Screen Display</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p><i class="fas fa-heartbeat" style="color:var(--primary);margin-right:6px;"></i> CarePlus Clinic — Smart Queue Management System</p>
+      <p style="margin-top:6px;font-size:12px;">Mini Project by Malar</p>
+    </footer>
+  </div>
+
+  <!-- VIEW: Patient Login -->
+  <div class="view" id="view-patient-login">
+    <div class="auth-container">
+      <div class="auth-card">
+        <h2>Welcome Back</h2>
+        <p class="auth-sub">Sign in to manage your appointments</p>
+        <div class="form-group"><label>Email Address</label><input type="email" id="pLoginEmail" placeholder="you@example.com"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="pLoginPass" placeholder="Enter your password"></div>
+        <button class="btn btn-primary w-full" onclick="patientLogin()"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+        <div class="auth-footer">Don't have an account? <a onclick="showView('patient-register')">Register here</a></div>
+        <div class="auth-footer" style="margin-top:8px;"><a onclick="showView('admin-login')" style="font-size:13px;color:var(--text-muted);">Admin Login <i class="fas fa-arrow-right" style="font-size:11px;"></i></a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW: Patient Register -->
+  <div class="view" id="view-patient-register">
+    <div class="auth-container">
+      <div class="auth-card">
+        <h2>Create Account</h2>
+        <p class="auth-sub">Join CarePlus for a smarter clinic experience</p>
+        <div class="form-group"><label>Full Name</label><input type="text" id="pRegName" placeholder="Enter your full name"></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="pRegPhone" placeholder="+91 XXXXX XXXXX"></div>
+        <div class="form-group"><label>Email Address</label><input type="email" id="pRegEmail" placeholder="you@example.com"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="pRegPass" placeholder="Create a password"></div>
+        <button class="btn btn-primary w-full" onclick="patientRegister()"><i class="fas fa-user-plus"></i> Create Account</button>
+        <div class="auth-footer">Already have an account? <a onclick="showView('patient-login')">Sign in</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW: Patient Dashboard -->
+  <div class="view" id="view-patient-dashboard">
+    <div class="dashboard">
+      <div class="dash-header flex justify-between items-center" style="flex-wrap:wrap;gap:12px;">
+        <div><h1 id="patientGreeting">Welcome back</h1><p>Manage your appointments and track your queue position</p></div>
+        <div class="flex gap-8">
+          <button class="btn btn-primary" onclick="showView('book-appointment')"><i class="fas fa-plus"></i> New Appointment</button>
+          <button class="btn btn-ghost" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon" style="background:var(--success-bg);color:var(--success);"><i class="fas fa-calendar-check"></i></div><div class="stat-info"><h3>5</h3><p>Total Visits</p></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(245,158,11,0.1);color:var(--accent);"><i class="fas fa-clock"></i></div><div class="stat-info"><h3 id="patientWaitTime">--</h3><p>Est. Wait Today</p></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(13,148,136,0.1);color:var(--primary);"><i class="fas fa-ticket-alt"></i></div><div class="stat-info"><h3 id="patientTokenDisplay">--</h3><p>Current Token</p></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(99,102,241,0.1);color:#6366F1;"><i class="fas fa-users"></i></div><div class="stat-info"><h3 id="patientQueuePos">--</h3><p>Position in Queue</p></div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="my-token-card" id="myTokenCard">
+          <div class="position-label">Your Current Token</div>
+          <div class="token-display" id="myTokenNum">--</div>
+          <div class="token-meta" id="myTokenMeta">No active appointment</div>
+          <div class="token-progress" id="myTokenProgress" style="display:none;">
+            <div class="progress-label"><span id="progressText">Waiting...</span><span id="progressPercent">0%</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;"><i class="fas fa-history text-primary" style="margin-right:8px;"></i>Recent Appointments</h3>
+          <div id="recentAppointments"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW: Book Appointment -->
+  <div class="view" id="view-book-appointment">
+    <div class="dashboard">
+      <div class="dash-header"><h1>Book Appointment</h1><p>Select your doctor and preferred time slot</p></div>
+      <div class="booking-steps" id="bookingSteps">
+        <div class="step active" data-step="1"><div class="step-num">1</div><span class="step-label">Select Doctor</span></div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="2"><div class="step-num">2</div><span class="step-label">Choose Time</span></div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="3"><div class="step-num">3</div><span class="step-label">Get Token</span></div>
+      </div>
+      <div id="bookStep1">
+        <div class="doctor-select-grid" id="doctorSelectGrid"></div>
+        <div class="text-center mt-24"><button class="btn btn-primary" id="btnStep1Next" onclick="goToBookStep(2)" disabled><i class="fas fa-arrow-right"></i> Continue</button></div>
+      </div>
+      <div id="bookStep2" class="hidden">
+        <div class="card mb-24">
+          <h3 style="font-weight:700;margin-bottom:4px;" id="selectedDoctorName">--</h3>
+          <p class="text-muted" style="font-size:14px;" id="selectedDoctorSpec">--</p>
+          <label style="display:block;margin-top:20px;font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">Available Time Slots</label>
+          <div class="time-slots" id="timeSlots"></div>
+        </div>
+        <div class="flex gap-12 justify-center">
+          <button class="btn btn-ghost" onclick="goToBookStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary" id="btnStep2Next" onclick="goToBookStep(3)" disabled><i class="fas fa-check"></i> Confirm Booking</button>
+        </div>
+      </div>
+      <div id="bookStep3" class="hidden">
+        <div class="card token-reveal" id="tokenRevealCard" style="position:relative;overflow:hidden;">
+          <p style="font-size:14px;color:var(--text-muted);margin-bottom:8px;">Your appointment is confirmed</p>
+          <div class="big-token" id="revealedToken">--</div>
+          <p style="font-size:16px;font-weight:600;margin-top:12px;" id="revealedDoctor">--</p>
+          <p style="font-size:14px;color:var(--text-muted);margin-top:4px;" id="revealedTime">--</p>
+          <p style="font-size:14px;color:var(--accent);font-weight:600;margin-top:12px;" id="revealedWait">--</p>
+          <div class="flex gap-12 justify-center mt-24">
+            <button class="btn btn-primary" onclick="showView('patient-dashboard')"><i class="fas fa-tachometer-alt"></i> Go to Dashboard</button>
+            <button class="btn btn-outline" onclick="showView('queue-display')"><i class="fas fa-tv"></i> View Live Queue</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW: Admin Login -->
+  <div class="view" id="view-admin-login">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div style="text-align:center;margin-bottom:20px;"><div style="width:64px;height:64px;border-radius:16px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:28px;"><i class="fas fa-user-shield"></i></div></div>
+        <h2>Admin Access</h2>
+        <p class="auth-sub">Clinic staff and administrators only</p>
+        <div class="form-group"><label>Admin ID</label><input type="text" id="adminUser" placeholder="admin" value="admin"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="adminPass" placeholder="Enter admin password" value="admin123"></div>
+        <button class="btn btn-primary w-full" onclick="adminLogin()"><i class="fas fa-lock"></i> Access Dashboard</button>
+        <div class="auth-footer"><a onclick="showView('patient-login')"><i class="fas fa-arrow-left" style="font-size:11px;margin-right:4px;"></i> Back to Patient Login</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW: Admin Dashboard -->
+  <div class="view" id="view-admin-dashboard">
+    <div class="dashboard">
+      <div class="dash-header flex justify-between items-center" style="flex-wrap:wrap;gap:12px;">
+        <div><h1>Admin Dashboard</h1><p>Manage queue, doctors, and clinic operations</p></div>
+        <div class="flex gap-8">
+          <button class="btn btn-outline btn-sm" onclick="showView('queue-display')"><i class="fas fa-tv"></i> Queue Display</button>
+          <button class="btn btn-ghost" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(13,148,136,0.1);color:var(--primary);"><i class="fas fa-users"></i></div><div class="stat-info"><h3 id="statTotal">0</h3><p>Total Today</p></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--success-bg);color:var(--success);"><i class="fas fa-check-circle"></i></div><div class="stat-info"><h3 id="statCompleted">0</h3><p>Completed</p></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(245,158,11,0.1);color:var(--accent);"><i class="fas fa-hourglass-half"></i></div><div class="stat-info"><h3 id="statWaiting">0</h3><p>In Queue</p></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--danger-bg);color:var(--danger);"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-info"><h3 id="statEmergency">0</h3><p>Emergencies</p></div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="card dash-grid-full">
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;"><i class="fas fa-chart-bar text-primary" style="margin-right:8px;"></i>Patient Flow (Hourly)</h3>
+          <div class="chart-wrap"><canvas id="flowChart"></canvas></div>
+        </div>
+        <div class="card dash-grid-full">
+          <div class="flex justify-between items-center mb-16">
+            <h3 style="font-size:16px;font-weight:700;"><i class="fas fa-list-ol text-primary" style="margin-right:8px;"></i>Queue Management</h3>
+            <div class="flex gap-8">
+              <button class="btn btn-primary btn-sm" onclick="adminCallNext()"><i class="fas fa-bullhorn"></i> Call Next</button>
+              <button class="btn btn-danger btn-sm" onclick="adminAddEmergency()"><i class="fas fa-bolt"></i> Add Emergency</button>
+            </div>
+          </div>
+          <div class="queue-table-wrap">
+            <table class="queue-table">
+              <thead><tr><th>Token</th><th>Patient</th><th>Doctor</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="adminQueueBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;"><i class="fas fa-user-md text-primary" style="margin-right:8px;"></i>Doctors On Duty</h3>
+          <div id="adminDoctorsList"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;"><i class="fas fa-clock text-accent" style="margin-right:8px;"></i>Queue Summary</h3>
+          <div id="queueSummary"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW: Queue Display TV Mode -->
+  <div class="view" id="view-queue-display" style="padding-top:0;">
+    <div class="queue-display" id="queueDisplayScreen">
+      <div class="qd-header">
+        <div class="brand"><i class="fas fa-heartbeat"></i> CarePlus Clinic</div>
+        <div style="text-align:right;">
+          <div class="qd-clock" id="qdClock">--:--</div>
+          <div class="qd-date" id="qdDate">--</div>
+        </div>
+      </div>
+      <div class="qd-body">
+        <div class="qd-main">
+          <div class="qd-now-label">Now Serving</div>
+          <div class="qd-now-token" id="qdNowToken">--</div>
+          <div class="qd-now-doctor" id="qdNowDoctor">--</div>
+          <div class="qd-now-room" id="qdNowRoom">--</div>
+          <div class="qd-upnext">
+            <div class="qd-upnext-label">Up Next</div>
+            <div class="qd-upnext-tokens" id="qdUpNext"></div>
+          </div>
+        </div>
+        <div class="qd-sidebar">
+          <h3>Doctor Queues</h3>
+          <div class="qd-doctor-queue" id="qdDoctorQueues"></div>
+          <div class="qd-emergency" id="qdEmergency">
+            <div class="em-label"><i class="fas fa-circle"></i> Emergency</div>
+            <div class="em-count" id="qdEmergencyCount">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="qd-ticker">
+        <span class="qd-ticker-content">
+          <i class="fas fa-info-circle" style="margin-right:8px;"></i>
+          Welcome to CarePlus Clinic. Please maintain silence in the waiting area. Emergency cases are given priority. Carry your token number for reference.
+          &nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;
+          <i class="fas fa-phone" style="margin-right:8px;"></i>
+          For emergencies, contact reception immediately. &nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;
+          <i class="fas fa-shield-alt" style="margin-right:8px;"></i>
+          Your health data is safe with us. &nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h3 id="modalTitle">Confirm</h3>
+      <p id="modalBody">Are you sure?</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="modalConfirmBtn" onclick="closeModal()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript loaded from separate file -->
+  <script src="script.js"></script>
+</body>
+</html>
